@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#0a0c10">
+    <title>Family Pocket Money & Expense Tracker</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>Chart.defaults.color="#a9a79e";Chart.defaults.borderColor="rgba(255,255,255,.07)";Chart.defaults.font.family="Manrope, sans-serif";</script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+    <style>
+      :root {
+        --bg: #f6f8fb;
+        --card: #ffffff;
+        --muted: #667085;
+        --text: #101828;
+        --primary: #3b82f6;
+        --primary-soft: #dbeafe;
+        --success: #16a34a;
+        --success-soft: #dcfce7;
+        --warning: #d97706;
+        --warning-soft: #fef3c7;
+        --danger: #dc2626;
+        --danger-soft: #fee2e2;
+        --border: #e5e7eb;
+        --shadow: 0 10px 30px rgba(16, 24, 40, 0.08);
+        --radius: 20px;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: linear-gradient(180deg, #f9fbff 0%, #f6f8fb 100%);
+        color: var(--text);
+      }
+      button, input, select, textarea {
+        font: inherit;
+      }
+      .app-shell {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      .hero {
+        background: linear-gradient(135deg, #eff6ff 0%, #ffffff 55%, #f0fdf4 100%);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        border-radius: 28px;
+        padding: 24px;
+        margin-bottom: 20px;
+      }
+      .hero-top {
+        display: flex;
+        gap: 16px;
+        align-items: flex-start;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .title {
+        margin: 0;
+        font-size: clamp(1.8rem, 2.4vw, 3rem);
+        line-height: 1.1;
+      }
+      .subtitle {
+        margin: 10px 0 0;
+        color: var(--muted);
+        font-size: 1rem;
+      }
+      .hero-actions, .toolbar, .grid, .form-grid, .member-grid, .expense-grid, .summary-grid, .footer-actions {
+        display: grid;
+        gap: 14px;
+      }
+      .hero-actions {
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        width: min(100%, 460px);
+      }
+      .btn {
+        border: none;
+        border-radius: 16px;
+        padding: 14px 18px;
+        cursor: pointer;
+        font-weight: 700;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+        box-shadow: 0 6px 18px rgba(16, 24, 40, 0.08);
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn:active { transform: translateY(0); }
+      .btn-primary { background: var(--primary); color: #fff; }
+      .btn-secondary { background: #fff; color: var(--text); border: 1px solid var(--border); }
+      .btn-success { background: var(--success); color: #fff; }
+      .btn-warning { background: var(--warning); color: #fff; }
+      .btn-danger { background: var(--danger); color: #fff; }
+      .btn-soft { background: var(--primary-soft); color: #1d4ed8; }
+      .toolbar {
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        margin-top: 20px;
+      }
+      .field, .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .field {
+        padding: 14px 16px;
+      }
+      .field label {
+        display: block;
+        font-size: 0.92rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+      }
+      .field input, .field select, .field textarea {
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: #fff;
+      }
+      .field textarea { min-height: 100px; resize: vertical; }
+      .grid {
+        grid-template-columns: 1.2fr 1fr;
+        align-items: start;
+      }
+      .card {
+        padding: 18px;
+      }
+      .card h2, .card h3 {
+        margin: 0 0 14px;
+      }
+      .section-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .summary-grid {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .summary-tile {
+        border-radius: 18px;
+        padding: 18px;
+        border: 1px solid var(--border);
+      }
+      .summary-tile strong {
+        display: block;
+        font-size: 1.6rem;
+        margin-top: 8px;
+      }
+      .tile-blue { background: #eff6ff; }
+      .tile-green { background: #f0fdf4; }
+      .tile-yellow { background: #fff7ed; }
+      .tile-red { background: #fef2f2; }
+      .form-grid {
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      }
+      .member-grid {
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      }
+      .member-card {
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 16px;
+        background: linear-gradient(180deg, #fff, #fafcff);
+      }
+      .member-head {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+      }
+      .avatar {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #dbeafe, #dcfce7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        font-weight: 800;
+        color: #1d4ed8;
+      }
+      .avatar img { width: 100%; height: 100%; object-fit: cover; }
+      .badge-row {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 14px 0;
+      }
+      .badge {
+        padding: 8px 12px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 700;
+      }
+      .badge.blue { background: var(--primary-soft); color: #1d4ed8; }
+      .badge.green { background: var(--success-soft); color: #166534; }
+      .badge.yellow { background: var(--warning-soft); color: #92400e; }
+      .badge.red { background: var(--danger-soft); color: #991b1b; }
+      .mini-stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin: 12px 0 16px;
+      }
+      .mini-stat {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+      }
+      .mini-stat span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .mini-stat strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 1rem;
+      }
+      .expense-grid {
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      }
+      .expense-table-wrap, .history-table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 720px;
+      }
+      th, td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th { color: var(--muted); font-size: 0.92rem; }
+      .muted { color: var(--muted); }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        background: #f3f4f6;
+      }
+      .empty {
+        text-align: center;
+        padding: 28px 14px;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        border-radius: 18px;
+        background: #fcfcfd;
+      }
+      .lang-toggle {
+        display: inline-flex;
+        background: #fff;
+        border: 1px solid var(--border);
+        padding: 6px;
+        border-radius: 999px;
+        gap: 6px;
+      }
+      .lang-toggle button {
+        border: none;
+        background: transparent;
+        padding: 10px 14px;
+        border-radius: 999px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .lang-toggle button.active {
+        background: var(--primary);
+        color: #fff;
+      }
+      .note {
+        background: #fffbeb;
+        border: 1px solid #fde68a;
+        color: #92400e;
+        padding: 12px 14px;
+        border-radius: 16px;
+        margin-top: 12px;
+      }
+      .footer-actions {
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      }
+      .small {
+        font-size: 0.88rem;
+      }
+      @media (max-width: 960px) {
+        .grid { grid-template-columns: 1fr; }
+      }
+      @media (max-width: 640px) {
+        .app-shell { padding: 14px; }
+        .hero, .card, .field { border-radius: 20px; }
+        .btn { width: 100%; }
+        .hero-actions { width: 100%; }
+        .member-head { align-items: flex-start; }
+        .mini-stats { grid-template-columns: 1fr; }
+      }
+    
+      /* ===== MIDNIGHT & CHAMPAGNE — premium theme ===== */
+      :root{--bg:#0a0c10;--card:#12151c;--muted:#8d8f98;--text:#f2efe8;--primary:#d6b56d;--primary-soft:rgba(214,181,109,.14);--success:#3fd0a0;--success-soft:rgba(63,208,160,.14);--warning:#e8a24a;--warning-soft:rgba(232,162,74,.14);--danger:#ef6b7b;--danger-soft:rgba(239,107,123,.14);--border:rgba(255,255,255,.08);--shadow:0 20px 50px rgba(0,0,0,.45);--radius:22px;--gold:linear-gradient(135deg,#f1dca0 0%,#d6b56d 45%,#a98a45 100%)}
+      html{background:var(--bg)}
+      body{font-family:Manrope,ui-sans-serif,system-ui,sans-serif;background:radial-gradient(900px 500px at 85% -10%,rgba(214,181,109,.10),transparent 60%),radial-gradient(700px 500px at -10% 10%,rgba(63,208,160,.07),transparent 60%),var(--bg);background-attachment:fixed;color:var(--text);-webkit-font-smoothing:antialiased}
+      .hero{background:linear-gradient(145deg,#171a23 0%,#0f1218 60%,#12161a 100%);border:1px solid rgba(214,181,109,.22);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.05);position:relative;overflow:hidden}
+      .hero::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--gold)}
+      .title{font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.02em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+      .card h2,.card h3{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+      .card,.field{background:linear-gradient(180deg,#151922,#11141b);border:1px solid var(--border);box-shadow:var(--shadow)}
+      .field label{color:var(--muted);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+      .field input,.field select,.field textarea{background:#0c0f14;color:var(--text);border:1px solid var(--border);transition:border-color .2s,box-shadow .2s}
+      .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(214,181,109,.15)}
+      .field select option{background:#12151c;color:var(--text)}
+      input[type=date]{color-scheme:dark}
+      .btn{box-shadow:none;border:1px solid var(--border);letter-spacing:.01em;transition:transform .18s,box-shadow .18s,filter .18s}
+      .btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+      .btn-primary{background:var(--gold);color:#1a1405;border:none;box-shadow:0 8px 24px rgba(214,181,109,.28)}
+      .btn-secondary{background:rgba(255,255,255,.04);color:var(--text)}
+      .btn-success{background:linear-gradient(135deg,#5fe3b7,#2bb88a);color:#04231a;border:none;box-shadow:0 8px 24px rgba(63,208,160,.22)}
+      .btn-warning{background:var(--warning-soft);color:var(--warning);border-color:rgba(232,162,74,.35)}
+      .btn-danger{background:var(--danger-soft);color:var(--danger);border-color:rgba(239,107,123,.35)}
+      .btn-soft{background:var(--primary-soft);color:var(--primary);border-color:rgba(214,181,109,.3)}
+      .summary-tile{border:1px solid var(--border);position:relative;overflow:hidden}
+      .summary-tile strong{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:1.75rem;letter-spacing:-.01em}
+      .tile-blue{background:linear-gradient(160deg,rgba(214,181,109,.16),rgba(214,181,109,.04))}
+      .tile-green{background:linear-gradient(160deg,rgba(63,208,160,.16),rgba(63,208,160,.04))}
+      .tile-yellow{background:linear-gradient(160deg,rgba(232,162,74,.16),rgba(232,162,74,.04))}
+      .tile-red{background:linear-gradient(160deg,rgba(239,107,123,.16),rgba(239,107,123,.04))}
+      .member-card{background:linear-gradient(180deg,#171b24,#11141b);border:1px solid var(--border);transition:transform .2s,border-color .2s}
+      .member-card:hover{transform:translateY(-3px);border-color:rgba(214,181,109,.35)}
+      .avatar{background:var(--gold);color:#1a1405;font-family:Fraunces,serif}
+      .badge.blue{background:var(--primary-soft);color:var(--primary)}
+      .badge.green{background:var(--success-soft);color:var(--success)}
+      .badge.yellow{background:var(--warning-soft);color:var(--warning)}
+      .badge.red{background:var(--danger-soft);color:var(--danger)}
+      .mini-stat{background:rgba(255,255,255,.03);border:1px solid var(--border)}
+      .pill{background:var(--primary-soft);color:var(--primary);border:1px solid rgba(214,181,109,.25)}
+      .note,.empty{background:rgba(255,255,255,.03);border:1px dashed rgba(214,181,109,.25);color:var(--muted)}
+      table{color:var(--text)}
+      th{color:var(--primary);font-size:.72rem;letter-spacing:.09em;text-transform:uppercase}
+      th,td{border-bottom:1px solid var(--border)}
+      tbody tr:hover{background:rgba(214,181,109,.05)}
+      .lang-toggle{background:rgba(255,255,255,.04);border:1px solid var(--border)}
+      .lang-toggle button{color:var(--muted);background:transparent}
+      .lang-toggle button.active{background:var(--gold);color:#1a1405}
+      ::-webkit-scrollbar{height:8px;width:8px}::-webkit-scrollbar-thumb{background:#2a2f3a;border-radius:8px}
+      @media print{body{background:#fff;color:#000}}
+      </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="text/babel">
+      const { useEffect, useMemo, useRef, useState } = React;
+
+      const STORAGE_KEY = "family-pocket-money-tracker-v1";
+      const monthNames = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      const monthNamesUrdu = [
+        "جنوری", "فروری", "مارچ", "اپریل", "مئی", "جون",
+        "جولائی", "اگست", "ستمبر", "اکتوبر", "نومبر", "دسمبر"
+      ];
+      const expenseTypes = ["Grocery", "School", "Shopping", "Travel", "Bills", "Medicine", "Other"];
+
+      const copy = {
+        en: {
+          title: "Family Pocket Money & Expense Tracker",
+          subtitle: "Simple monthly money management for the whole family — easy to use, mobile friendly, and saved automatically.",
+          addMember: "Add family member",
+          addExpense: "Add expense",
+          exportPdf: "Export monthly PDF",
+          backup: "Backup data",
+          restore: "Restore data",
+          clearDemo: "Clear all data",
+          filters: "Search & filters",
+          searchName: "Search by name",
+          searchPlaceholder: "Type member name",
+          month: "Month",
+          allMembers: "All members",
+          familyMember: "Family member",
+          dashboard: "Dashboard",
+          totalMembers: "Family members",
+          monthlyBudget: "Monthly budget",
+          totalExpenses: "Expenses this month",
+          outstanding: "Outstanding balance",
+          members: "Members",
+          pocketSystem: "Pocket money system",
+          expenses: "Expense tracker",
+          monthlyHistory: "Monthly history",
+          reports: "Reports & backup",
+          name: "Name",
+          profile: "Profile image",
+          monthlyAllowance: "Monthly pocket money",
+          currentGiven: "Current month given",
+          nextAdjustment: "Next month advance / deduction",
+          previousPending: "Previous pending / balance",
+          notes: "Notes",
+          saveMember: "Save member",
+          updateMember: "Update member",
+          cancelEdit: "Cancel edit",
+          expenseName: "Expense name",
+          expenseCategory: "Category",
+          amountPkr: "Amount (PKR)",
+          expenseDate: "Expense date",
+          saveExpense: "Save expense",
+          delete: "Delete",
+          edit: "Edit",
+          totalGiven: "Total given",
+          totalRemaining: "Total remaining",
+          totalPending: "Total pending dues",
+          noMembers: "No members yet. Add your first family member above.",
+          noExpenses: "No expenses for the selected filters yet.",
+          noHistory: "No monthly history available yet.",
+          memberSummary: "Member summary",
+          dueAlert: "Pending dues reminder",
+          dueAlertText: "Some family members have pending balances. Review the red badges and monthly history below.",
+          backupText: "Your data is saved locally in this browser. You can also create a JSON backup file and restore it anytime.",
+          importData: "Import JSON backup",
+          downloadBackup: "Download backup",
+          localSave: "Auto-saved locally",
+          chartTitle: "Monthly expense overview",
+          historyColMonth: "Month",
+          historyColMember: "Member",
+          historyColGiven: "Given",
+          historyColExpenses: "Expenses",
+          historyColRemaining: "Remaining",
+          historyColPending: "Pending carried",
+          tableMember: "Member",
+          tableType: "Type",
+          tableDate: "Date",
+          tableAmount: "Amount",
+          tableAction: "Action",
+          quickTips: "Helpful notes",
+          tip1: "Balance = current given + next adjustment - expenses - previous pending",
+          tip2: "Negative balance means dues are still outstanding",
+          tip3: "Use backup regularly for safety",
+          language: "Language",
+          english: "English",
+          urdu: "اردو",
+          resetConfirm: "This will remove all saved data. Are you sure?",
+          restoreError: "Could not restore this file. Please choose a valid backup.",
+          exportReady: "PDF report downloaded successfully.",
+          imported: "Backup restored successfully.",
+          totalFamilyBudget: "Total monthly budget",
+          memberCardAllowance: "Allowance",
+          memberCardGiven: "Given now",
+          memberCardSpent: "Spent",
+          memberCardBalance: "Balance",
+          memberCardPending: "Pending",
+          generatedOn: "Generated on",
+          searchFilterNote: "Search by member name and filter by month or person.",
+        },
+        ur: {
+          title: "فیملی پاکٹ منی اور خرچ ٹریکر",
+          subtitle: "پورے گھر کے ماہانہ پیسے آسانی سے منظم کریں — موبائل فرینڈلی اور خودکار طور پر محفوظ۔",
+          addMember: "فیملی ممبر شامل کریں",
+          addExpense: "خرچ شامل کریں",
+          exportPdf: "ماہانہ PDF ایکسپورٹ",
+          backup: "بیک اپ",
+          restore: "بحال کریں",
+          clearDemo: "تمام ڈیٹا حذف کریں",
+          filters: "تلاش اور فلٹر",
+          searchName: "نام سے تلاش",
+          searchPlaceholder: "ممبر کا نام لکھیں",
+          month: "مہینہ",
+          allMembers: "تمام ممبرز",
+          familyMember: "فیملی ممبر",
+          dashboard: "ڈیش بورڈ",
+          totalMembers: "فیملی ممبرز",
+          monthlyBudget: "ماہانہ بجٹ",
+          totalExpenses: "اس ماہ کے اخراجات",
+          outstanding: "باقی واجب الادا",
+          members: "ممبرز",
+          pocketSystem: "پاکٹ منی سسٹم",
+          expenses: "خرچ ٹریکر",
+          monthlyHistory: "ماہانہ ہسٹری",
+          reports: "رپورٹس اور بیک اپ",
+          name: "نام",
+          profile: "پروفائل تصویر",
+          monthlyAllowance: "ماہانہ پاکٹ منی",
+          currentGiven: "اس ماہ دی گئی رقم",
+          nextAdjustment: "اگلے ماہ ایڈوانس / کٹوتی",
+          previousPending: "پچھلا بقایا / بیلنس",
+          notes: "نوٹس",
+          saveMember: "ممبر محفوظ کریں",
+          updateMember: "ممبر اپڈیٹ کریں",
+          cancelEdit: "منسوخ",
+          expenseName: "خرچ کا نام",
+          expenseCategory: "قسم",
+          amountPkr: "رقم (PKR)",
+          expenseDate: "خرچ کی تاریخ",
+          saveExpense: "خرچ محفوظ کریں",
+          delete: "حذف کریں",
+          edit: "ترمیم",
+          totalGiven: "کل دی گئی رقم",
+          totalRemaining: "کل باقی",
+          totalPending: "کل بقایا جات",
+          noMembers: "ابھی کوئی ممبر نہیں۔ اوپر پہلا ممبر شامل کریں۔",
+          noExpenses: "منتخب فلٹرز کے لیے ابھی کوئی خرچ نہیں۔",
+          noHistory: "ابھی تک کوئی ماہانہ ہسٹری نہیں۔",
+          memberSummary: "ممبر خلاصہ",
+          dueAlert: "بقایا یاد دہانی",
+          dueAlertText: "کچھ ممبرز کے بقایا جات موجود ہیں۔ نیچے سرخ بیجز اور ماہانہ ہسٹری دیکھیں۔",
+          backupText: "آپ کا ڈیٹا اسی براؤزر میں محفوظ رہتا ہے۔ آپ JSON بیک اپ بھی بنا سکتے ہیں اور بعد میں بحال کر سکتے ہیں۔",
+          importData: "JSON بیک اپ امپورٹ کریں",
+          downloadBackup: "بیک اپ ڈاؤن لوڈ",
+          localSave: "خودکار لوکل سیو",
+          chartTitle: "ماہانہ اخراجات کا جائزہ",
+          historyColMonth: "مہینہ",
+          historyColMember: "ممبر",
+          historyColGiven: "دی گئی رقم",
+          historyColExpenses: "اخراجات",
+          historyColRemaining: "باقی",
+          historyColPending: "آگے منتقل بقایا",
+          tableMember: "ممبر",
+          tableType: "قسم",
+          tableDate: "تاریخ",
+          tableAmount: "رقم",
+          tableAction: "ایکشن",
+          quickTips: "اہم نوٹس",
+          tip1: "بیلنس = اس ماہ دی گئی رقم + اگلے ماہ ایڈجسٹمنٹ - اخراجات - پچھلا بقایا",
+          tip2: "منفی بیلنس کا مطلب ہے کہ رقم ابھی واجب الادا ہے",
+          tip3: "حفاظت کے لیے باقاعدگی سے بیک اپ بنائیں",
+          language: "زبان",
+          english: "English",
+          urdu: "اردو",
+          resetConfirm: "یہ تمام محفوظ شدہ ڈیٹا حذف کر دے گا۔ کیا آپ یقین رکھتے ہیں؟",
+          restoreError: "یہ فائل بحال نہیں ہو سکی۔ درست بیک اپ فائل منتخب کریں۔",
+          exportReady: "PDF رپورٹ کامیابی سے ڈاؤن لوڈ ہو گئی۔",
+          imported: "بیک اپ کامیابی سے بحال ہو گیا۔",
+          totalFamilyBudget: "کل ماہانہ بجٹ",
+          memberCardAllowance: "الاؤنس",
+          memberCardGiven: "ابھی دی گئی",
+          memberCardSpent: "خرچ",
+          memberCardBalance: "بیلنس",
+          memberCardPending: "بقایا",
+          generatedOn: "تیار کی گئی",
+          searchFilterNote: "نام سے تلاش کریں اور مہینے یا ممبر کے حساب سے فلٹر کریں۔",
+        }
+      };
+
+      const currentMonthKey = () => {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      };
+
+      const formatCurrency = (amount) => `PKR ${Number(amount || 0).toLocaleString()}`;
+      const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+      const defaultData = {
+        members: [],
+        expenses: [],
+        settings: { language: "en" }
+      };
+
+      function useLocalState() {
+        const [state, setState] = useState(() => {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            return raw ? JSON.parse(raw) : defaultData;
+          } catch {
+            return defaultData;
+          }
+        });
+        useEffect(() => {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }, [state]);
+        return [state, setState];
+      }
+
+      function getMonthLabel(key, lang) {
+        const [year, month] = key.split("-");
+        const index = Number(month) - 1;
+        return `${lang === "ur" ? monthNamesUrdu[index] : monthNames[index]} ${year}`;
+      }
+
+      function fileToBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function App() {
+        const [store, setStore] = useLocalState();
+        const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
+        const [selectedMember, setSelectedMember] = useState("all");
+        const [search, setSearch] = useState("");
+        const [editingMemberId, setEditingMemberId] = useState(null);
+        const [toast, setToast] = useState("");
+        const [memberForm, setMemberForm] = useState({
+          name: "",
+          image: "",
+          monthlyAllowance: "",
+          currentGiven: "",
+          nextAdjustment: "0",
+          previousPending: "0",
+          notes: ""
+        });
+        const [expenseForm, setExpenseForm] = useState({
+          memberId: "",
+          name: "",
+          category: expenseTypes[0],
+          amount: "",
+          date: new Date().toISOString().slice(0, 10)
+        });
+        const chartRef = useRef(null);
+        const chartInstance = useRef(null);
+
+        const lang = store.settings?.language || "en";
+        const t = copy[lang];
+
+        useEffect(() => {
+          if (!toast) return;
+          const timer = setTimeout(() => setToast(""), 2500);
+          return () => clearTimeout(timer);
+        }, [toast]);
+
+        const monthOptions = useMemo(() => {
+          const set = new Set([currentMonthKey()]);
+          store.expenses.forEach((exp) => set.add(exp.date.slice(0, 7)));
+          store.members.forEach((m) => Object.keys(m.monthlyData || {}).forEach((k) => set.add(k)));
+          return Array.from(set).sort().reverse();
+        }, [store]);
+
+        const filteredMembers = useMemo(() => {
+          return store.members.filter((member) => {
+            const matchesName = member.name.toLowerCase().includes(search.toLowerCase());
+            const matchesMember = selectedMember === "all" || member.id === selectedMember;
+            return matchesName && matchesMember;
+          });
+        }, [store.members, search, selectedMember]);
+
+        const filteredExpenses = useMemo(() => {
+          return store.expenses
+            .filter((expense) => expense.date.startsWith(selectedMonth))
+            .filter((expense) => selectedMember === "all" || expense.memberId === selectedMember)
+            .filter((expense) => {
+              const member = store.members.find((m) => m.id === expense.memberId);
+              const memberName = member?.name || "";
+              return memberName.toLowerCase().includes(search.toLowerCase());
+            })
+            .sort((a, b) => new Date(b.date) - new Date(a.date));
+        }, [store.expenses, selectedMonth, selectedMember, search, store.members]);
+
+        function getMemberMonthData(member, monthKey = selectedMonth) {
+          const base = member.monthlyData?.[monthKey] || {
+            currentGiven: 0,
+            nextAdjustment: 0,
+            previousPending: 0
+          };
+          const expenseTotal = store.expenses
+            .filter((exp) => exp.memberId === member.id && exp.date.startsWith(monthKey))
+            .reduce((sum, exp) => sum + Number(exp.amount), 0);
+          const given = Number(base.currentGiven || 0);
+          const nextAdjustment = Number(base.nextAdjustment || 0);
+          const previousPending = Number(base.previousPending || 0);
+          const allowance = Number(member.monthlyAllowance || 0);
+          const balance = given + nextAdjustment - expenseTotal - previousPending;
+          const pending = balance < 0 ? Math.abs(balance) : 0;
+          return { given, nextAdjustment, previousPending, expenseTotal, balance, pending, allowance };
+        }
+
+        const dashboard = useMemo(() => {
+          const members = store.members;
+          const totalMembers = members.length;
+          const totalMonthlyBudget = members.reduce((sum, member) => sum + Number(member.monthlyAllowance || 0), 0);
+          const totalExpenses = members.reduce((sum, member) => sum + getMemberMonthData(member).expenseTotal, 0);
+          const totalGiven = members.reduce((sum, member) => sum + getMemberMonthData(member).given, 0);
+          const totalRemaining = members.reduce((sum, member) => sum + Math.max(0, getMemberMonthData(member).balance), 0);
+          const totalPending = members.reduce((sum, member) => sum + getMemberMonthData(member).pending, 0);
+          return { totalMembers, totalMonthlyBudget, totalExpenses, totalGiven, totalRemaining, totalPending };
+        }, [store.members, store.expenses, selectedMonth]);
+
+        const historyRows = useMemo(() => {
+          const rows = [];
+          store.members.forEach((member) => {
+            const keys = new Set(Object.keys(member.monthlyData || {}));
+            store.expenses.forEach((exp) => {
+              if (exp.memberId === member.id) keys.add(exp.date.slice(0, 7));
+            });
+            Array.from(keys).forEach((monthKey) => {
+              const monthData = getMemberMonthData(member, monthKey);
+              rows.push({
+                monthKey,
+                memberName: member.name,
+                given: monthData.given,
+                expenses: monthData.expenseTotal,
+                remaining: monthData.balance,
+                pending: monthData.pending,
+              });
+            });
+          });
+          return rows.sort((a, b) => b.monthKey.localeCompare(a.monthKey) || a.memberName.localeCompare(b.memberName));
+        }, [store]);
+
+        useEffect(() => {
+          if (!chartRef.current) return;
+          const memberList = selectedMember === "all"
+            ? store.members
+            : store.members.filter((m) => m.id === selectedMember);
+          const labels = memberList.map((m) => m.name);
+          const data = memberList.map((m) => getMemberMonthData(m).expenseTotal);
+          if (chartInstance.current) chartInstance.current.destroy();
+          chartInstance.current = new Chart(chartRef.current, {
+            type: "bar",
+            data: {
+              labels,
+              datasets: [{
+                label: t.totalExpenses,
+                data,
+                backgroundColor: ["#60a5fa", "#34d399", "#f59e0b", "#f87171", "#a78bfa", "#22d3ee"],
+                borderRadius: 12,
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: {
+                y: {
+                  ticks: {
+                    callback: (value) => `PKR ${Number(value).toLocaleString()}`
+                  }
+                }
+              }
+            }
+          });
+          return () => chartInstance.current?.destroy();
+        }, [store.members, store.expenses, selectedMonth, selectedMember, lang]);
+
+        async function handleImageUpload(file) {
+          if (!file) return;
+          const image = await fileToBase64(file);
+          setMemberForm((prev) => ({ ...prev, image }));
+        }
+
+        function saveMember(e) {
+          e.preventDefault();
+          if (!memberForm.name.trim()) return;
+          const monthData = {
+            [selectedMonth]: {
+              currentGiven: Number(memberForm.currentGiven || 0),
+              nextAdjustment: Number(memberForm.nextAdjustment || 0),
+              previousPending: Number(memberForm.previousPending || 0)
+            }
+          };
+          if (editingMemberId) {
+            setStore((prev) => ({
+              ...prev,
+              members: prev.members.map((member) =>
+                member.id === editingMemberId
+                  ? {
+                      ...member,
+                      name: memberForm.name,
+                      image: memberForm.image,
+                      monthlyAllowance: Number(memberForm.monthlyAllowance || 0),
+                      notes: memberForm.notes,
+                      monthlyData: {
+                        ...(member.monthlyData || {}),
+                        [selectedMonth]: {
+                          currentGiven: Number(memberForm.currentGiven || 0),
+                          nextAdjustment: Number(memberForm.nextAdjustment || 0),
+                          previousPending: Number(memberForm.previousPending || 0)
+                        }
+                      }
+                    }
+                  : member
+              )
+            }));
+          } else {
+            const newMember = {
+              id: uid(),
+              name: memberForm.name,
+              image: memberForm.image,
+              monthlyAllowance: Number(memberForm.monthlyAllowance || 0),
+              notes: memberForm.notes,
+              monthlyData: monthData
+            };
+            setStore((prev) => ({ ...prev, members: [newMember, ...prev.members] }));
+            setExpenseForm((prev) => ({ ...prev, memberId: prev.memberId || newMember.id }));
+          }
+          setMemberForm({ name: "", image: "", monthlyAllowance: "", currentGiven: "", nextAdjustment: "0", previousPending: "0", notes: "" });
+          setEditingMemberId(null);
+        }
+
+        function editMember(member) {
+          const monthData = member.monthlyData?.[selectedMonth] || { currentGiven: 0, nextAdjustment: 0, previousPending: 0 };
+          setEditingMemberId(member.id);
+          setMemberForm({
+            name: member.name,
+            image: member.image || "",
+            monthlyAllowance: member.monthlyAllowance || "",
+            currentGiven: monthData.currentGiven || 0,
+            nextAdjustment: monthData.nextAdjustment || 0,
+            previousPending: monthData.previousPending || 0,
+            notes: member.notes || ""
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function deleteMember(id) {
+          if (!confirm("Delete this member and all related expenses?")) return;
+          setStore((prev) => ({
+            ...prev,
+            members: prev.members.filter((m) => m.id !== id),
+            expenses: prev.expenses.filter((e) => e.memberId !== id)
+          }));
+        }
+
+        function saveExpense(e) {
+          e.preventDefault();
+          if (!expenseForm.memberId || !expenseForm.name.trim() || !expenseForm.amount || !expenseForm.date) return;
+          const expense = {
+            id: uid(),
+            memberId: expenseForm.memberId,
+            name: expenseForm.name,
+            category: expenseForm.category,
+            amount: Number(expenseForm.amount),
+            date: expenseForm.date
+          };
+          setStore((prev) => ({ ...prev, expenses: [expense, ...prev.expenses] }));
+          setExpenseForm((prev) => ({ ...prev, name: "", amount: "", category: expenseTypes[0] }));
+        }
+
+        function deleteExpense(id) {
+          setStore((prev) => ({ ...prev, expenses: prev.expenses.filter((e) => e.id !== id) }));
+        }
+
+        function downloadBackup() {
+          const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "family-pocket-money-backup.json";
+          a.click();
+          URL.revokeObjectURL(url);
+        }
+
+        function importBackup(file) {
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (!parsed.members || !parsed.expenses) throw new Error("Invalid");
+              setStore(parsed);
+              setToast(t.imported);
+            } catch {
+              alert(t.restoreError);
+            }
+          };
+          reader.readAsText(file);
+        }
+
+        function clearAllData() {
+          if (!confirm(t.resetConfirm)) return;
+          setStore(defaultData);
+          setSelectedMonth(currentMonthKey());
+          setSelectedMember("all");
+          setSearch("");
+        }
+
+        function exportPdf() {
+          const { jsPDF } = window.jspdf;
+          const doc = new jsPDF();
+          doc.setFontSize(18);
+          doc.text(t.title, 14, 18);
+          doc.setFontSize(11);
+          doc.text(`${getMonthLabel(selectedMonth, lang)} • ${t.generatedOn}: ${new Date().toLocaleString()}`, 14, 26);
+
+          let y = 38;
+          const lines = [
+            `${t.totalMembers}: ${dashboard.totalMembers}`,
+            `${t.monthlyBudget}: ${formatCurrency(dashboard.totalMonthlyBudget)}`,
+            `${t.totalExpenses}: ${formatCurrency(dashboard.totalExpenses)}`,
+            `${t.totalPending}: ${formatCurrency(dashboard.totalPending)}`,
+          ];
+          lines.forEach((line) => {
+            doc.text(line, 14, y);
+            y += 8;
+          });
+
+          y += 6;
+          doc.setFontSize(13);
+          doc.text(t.memberSummary, 14, y);
+          y += 8;
+          doc.setFontSize(10);
+          store.members.forEach((member) => {
+            const data = getMemberMonthData(member);
+            const row = `${member.name} | ${t.totalGiven}: ${formatCurrency(data.given)} | ${t.totalExpenses}: ${formatCurrency(data.expenseTotal)} | ${t.totalRemaining}: ${formatCurrency(data.balance)} | ${t.totalPending}: ${formatCurrency(data.pending)}`;
+            const split = doc.splitTextToSize(row, 180);
+            doc.text(split, 14, y);
+            y += split.length * 6 + 2;
+            if (y > 265) { doc.addPage(); y = 20; }
+          });
+
+          y += 4;
+          doc.setFontSize(13);
+          doc.text(t.expenses, 14, y);
+          y += 8;
+          doc.setFontSize(10);
+          filteredExpenses.forEach((expense) => {
+            const member = store.members.find((m) => m.id === expense.memberId);
+            const row = `${expense.date} | ${member?.name || "-"} | ${expense.name} | ${expense.category} | ${formatCurrency(expense.amount)}`;
+            const split = doc.splitTextToSize(row, 180);
+            doc.text(split, 14, y);
+            y += split.length * 6 + 2;
+            if (y > 265) { doc.addPage(); y = 20; }
+          });
+
+          doc.save(`family-pocket-money-${selectedMonth}.pdf`);
+          setToast(t.exportReady);
+        }
+
+        function setLanguage(language) {
+          setStore((prev) => ({
+            ...prev,
+            settings: { ...(prev.settings || {}), language }
+          }));
+        }
+
+        return (
+          <div className="app-shell">
+            <section className="hero">
+              <div className="hero-top">
+                <div>
+                  <h1 className="title">{t.title}</h1>
+                  <p className="subtitle">{t.subtitle}</p>
+                </div>
+                <div>
+                  <div className="lang-toggle" aria-label={t.language}>
+                    <button className={lang === "en" ? "active" : ""} onClick={() => setLanguage("en")}>{t.english}</button>
+                    <button className={lang === "ur" ? "active" : ""} onClick={() => setLanguage("ur")}>{t.urdu}</button>
+                  </div>
+                  <div className="small muted" style={{ marginTop: 10, textAlign: "right" }}>{t.localSave}</div>
+                </div>
+              </div>
+              <div className="hero-actions" style={{ marginTop: 18 }}>
+                <button className="btn btn-primary" onClick={() => window.scrollTo({ top: 650, behavior: "smooth" })}>{t.addMember}</button>
+                <button className="btn btn-success" onClick={() => document.getElementById("expense-form")?.scrollIntoView({ behavior: "smooth" })}>{t.addExpense}</button>
+                <button className="btn btn-secondary" onClick={exportPdf}>{t.exportPdf}</button>
+                <button className="btn btn-warning" onClick={downloadBackup}>{t.downloadBackup}</button>
+              </div>
+              <div className="toolbar">
+                <div className="field">
+                  <label>{t.searchName}</label>
+                  <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t.searchPlaceholder} />
+                </div>
+                <div className="field">
+                  <label>{t.month}</label>
+                  <select value={selectedMonth} onChange={(e) => setSelectedMonth(e.target.value)}>
+                    {monthOptions.map((monthKey) => <option key={monthKey} value={monthKey}>{getMonthLabel(monthKey, lang)}</option>)}
+                  </select>
+                </div>
+                <div className="field">
+                  <label>{t.familyMember}</label>
+                  <select value={selectedMember} onChange={(e) => setSelectedMember(e.target.value)}>
+                    <option value="all">{t.allMembers}</option>
+                    {store.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="note small">{t.searchFilterNote}</div>
+            </section>
+
+            <section className="card" style={{ marginBottom: 20 }}>
+              <div className="section-title-row">
+                <h2>{t.dashboard}</h2>
+                <span className="pill">{getMonthLabel(selectedMonth, lang)}</span>
+              </div>
+              <div className="summary-grid">
+                <div className="summary-tile tile-blue"><div>{t.totalMembers}</div><strong>{dashboard.totalMembers}</strong></div>
+                <div className="summary-tile tile-green"><div>{t.monthlyBudget}</div><strong>{formatCurrency(dashboard.totalMonthlyBudget)}</strong></div>
+                <div className="summary-tile tile-yellow"><div>{t.totalExpenses}</div><strong>{formatCurrency(dashboard.totalExpenses)}</strong></div>
+                <div className="summary-tile tile-red"><div>{t.totalPending}</div><strong>{formatCurrency(dashboard.totalPending)}</strong></div>
+              </div>
+              <div className="summary-grid" style={{ marginTop: 14 }}>
+                <div className="summary-tile"><div>{t.totalGiven}</div><strong>{formatCurrency(dashboard.totalGiven)}</strong></div>
+                <div className="summary-tile"><div>{t.totalRemaining}</div><strong>{formatCurrency(dashboard.totalRemaining)}</strong></div>
+                <div className="summary-tile"><div>{t.totalFamilyBudget}</div><strong>{formatCurrency(dashboard.totalMonthlyBudget)}</strong></div>
+                <div className="summary-tile"><div>{t.outstanding}</div><strong>{formatCurrency(dashboard.totalPending)}</strong></div>
+              </div>
+              {dashboard.totalPending > 0 && (
+                <div className="note" style={{ marginTop: 16 }}>
+                  <strong>{t.dueAlert}:</strong> {t.dueAlertText}
+                </div>
+              )}
+            </section>
+
+            <div className="grid">
+              <section className="card">
+                <div className="section-title-row">
+                  <h2>{t.members}</h2>
+                  <span className="pill">{filteredMembers.length}</span>
+                </div>
+                <form onSubmit={saveMember} className="form-grid">
+                  <div className="field">
+                    <label>{t.name}</label>
+                    <input value={memberForm.name} onChange={(e) => setMemberForm({ ...memberForm, name: e.target.value })} required />
+                  </div>
+                  <div className="field">
+                    <label>{t.monthlyAllowance}</label>
+                    <input type="number" min="0" value={memberForm.monthlyAllowance} onChange={(e) => setMemberForm({ ...memberForm, monthlyAllowance: e.target.value })} required />
+                  </div>
+                  <div className="field">
+                    <label>{t.currentGiven}</label>
+                    <input type="number" value={memberForm.currentGiven} onChange={(e) => setMemberForm({ ...memberForm, currentGiven: e.target.value })} required />
+                  </div>
+                  <div className="field">
+                    <label>{t.nextAdjustment}</label>
+                    <input type="number" value={memberForm.nextAdjustment} onChange={(e) => setMemberForm({ ...memberForm, nextAdjustment: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label>{t.previousPending}</label>
+                    <input type="number" value={memberForm.previousPending} onChange={(e) => setMemberForm({ ...memberForm, previousPending: e.target.value })} />
+                  </div>
+                  <div className="field">
+                    <label>{t.profile}</label>
+                    <input type="file" accept="image/*" onChange={(e) => handleImageUpload(e.target.files?.[0])} />
+                  </div>
+                  <div className="field" style={{ gridColumn: "1 / -1" }}>
+                    <label>{t.notes}</label>
+                    <textarea value={memberForm.notes} onChange={(e) => setMemberForm({ ...memberForm, notes: e.target.value })}></textarea>
+                  </div>
+                  <div style={{ gridColumn: "1 / -1", display: "flex", gap: 12, flexWrap: "wrap" }}>
+                    <button className="btn btn-primary" type="submit">{editingMemberId ? t.updateMember : t.saveMember}</button>
+                    {editingMemberId && <button className="btn btn-secondary" type="button" onClick={() => { setEditingMemberId(null); setMemberForm({ name: "", image: "", monthlyAllowance: "", currentGiven: "", nextAdjustment: "0", previousPending: "0", notes: "" }); }}>{t.cancelEdit}</button>}
+                  </div>
+                </form>
+
+                <div className="member-grid" style={{ marginTop: 18 }}>
+                  {filteredMembers.length === 0 ? (
+                    <div className="empty">{t.noMembers}</div>
+                  ) : filteredMembers.map((member) => {
+                    const monthData = getMemberMonthData(member);
+                    return (
+                      <div className="member-card" key={member.id}>
+                        <div className="member-head">
+                          <div className="avatar">
+                            {member.image ? <img src={member.image} alt={member.name} /> : member.name.slice(0, 1).toUpperCase()}
+                          </div>
+                          <div>
+                            <h3 style={{ margin: 0 }}>{member.name}</h3>
+                            <div className="muted small">{t.memberCardAllowance}: {formatCurrency(member.monthlyAllowance)}</div>
+                          </div>
+                        </div>
+                        <div className="badge-row">
+                          <span className="badge blue">{t.memberCardGiven}: {formatCurrency(monthData.given)}</span>
+                          <span className="badge green">{t.memberCardSpent}: {formatCurrency(monthData.expenseTotal)}</span>
+                          <span className={`badge ${monthData.pending > 0 ? "red" : "yellow"}`}>{t.memberCardPending}: {formatCurrency(monthData.pending)}</span>
+                        </div>
+                        <div className="mini-stats">
+                          <div className="mini-stat"><span>{t.currentGiven}</span><strong>{formatCurrency(monthData.given)}</strong></div>
+                          <div className="mini-stat"><span>{t.nextAdjustment}</span><strong>{formatCurrency(monthData.nextAdjustment)}</strong></div>
+                          <div className="mini-stat"><span>{t.previousPending}</span><strong>{formatCurrency(monthData.previousPending)}</strong></div>
+                          <div className="mini-stat"><span>{t.memberCardBalance}</span><strong>{formatCurrency(monthData.balance)}</strong></div>
+                        </div>
+                        {member.notes ? <div className="small muted" style={{ marginBottom: 14 }}>{member.notes}</div> : null}
+                        <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                          <button className="btn btn-secondary" onClick={() => editMember(member)}>{t.edit}</button>
+                          <button className="btn btn-danger" onClick={() => deleteMember(member.id)}>{t.delete}</button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              <div style={{ display: "grid", gap: 20 }}>
+                <section className="card" id="expense-form">
+                  <div className="section-title-row">
+                    <h2>{t.expenses}</h2>
+                    <span className="pill">{filteredExpenses.length}</span>
+                  </div>
+                  <form onSubmit={saveExpense} className="form-grid">
+                    <div className="field">
+                      <label>{t.familyMember}</label>
+                      <select value={expenseForm.memberId} onChange={(e) => setExpenseForm({ ...expenseForm, memberId: e.target.value })} required>
+                        <option value="">{t.familyMember}</option>
+                        {store.members.map((member) => <option key={member.id} value={member.id}>{member.name}</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label>{t.expenseName}</label>
+                      <input value={expenseForm.name} onChange={(e) => setExpenseForm({ ...expenseForm, name: e.target.value })} required />
+                    </div>
+                    <div className="field">
+                      <label>{t.expenseCategory}</label>
+                      <select value={expenseForm.category} onChange={(e) => setExpenseForm({ ...expenseForm, category: e.target.value })}>
+                        {expenseTypes.map((type) => <option key={type} value={type}>{type}</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label>{t.amountPkr}</label>
+                      <input type="number" min="0" value={expenseForm.amount} onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })} required />
+                    </div>
+                    <div className="field">
+                      <label>{t.expenseDate}</label>
+                      <input type="date" value={expenseForm.date} onChange={(e) => setExpenseForm({ ...expenseForm, date: e.target.value })} required />
+                    </div>
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <button className="btn btn-success" type="submit">{t.saveExpense}</button>
+                    </div>
+                  </form>
+                </section>
+
+                <section className="card">
+                  <div className="section-title-row">
+                    <h2>{t.chartTitle}</h2>
+                    <span className="pill">{getMonthLabel(selectedMonth, lang)}</span>
+                  </div>
+                  <div style={{ height: 300 }}>
+                    <canvas ref={chartRef}></canvas>
+                  </div>
+                </section>
+              </div>
+            </div>
+
+            <section className="card" style={{ marginTop: 20 }}>
+              <div className="section-title-row">
+                <h2>{t.expenses}</h2>
+                <span className="pill">{getMonthLabel(selectedMonth, lang)}</span>
+              </div>
+              <div className="expense-table-wrap">
+                {filteredExpenses.length === 0 ? (
+                  <div className="empty">{t.noExpenses}</div>
+                ) : (
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{t.tableDate}</th>
+                        <th>{t.tableMember}</th>
+                        <th>{t.expenseName}</th>
+                        <th>{t.tableType}</th>
+                        <th>{t.tableAmount}</th>
+                        <th>{t.tableAction}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredExpenses.map((expense) => {
+                        const member = store.members.find((m) => m.id === expense.memberId);
+                        return (
+                          <tr key={expense.id}>
+                            <td>{expense.date}</td>
+                            <td>{member?.name || "-"}</td>
+                            <td>{expense.name}</td>
+                            <td>{expense.category}</td>
+                            <td>{formatCurrency(expense.amount)}</td>
+                            <td><button className="btn btn-danger" onClick={() => deleteExpense(expense.id)}>{t.delete}</button></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </section>
+
+            <section className="card" style={{ marginTop: 20 }}>
+              <div className="section-title-row">
+                <h2>{t.monthlyHistory}</h2>
+                <span className="pill">{historyRows.length}</span>
+              </div>
+              <div className="history-table-wrap">
+                {historyRows.length === 0 ? (
+                  <div className="empty">{t.noHistory}</div>
+                ) : (
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>{t.historyColMonth}</th>
+                        <th>{t.historyColMember}</th>
+                        <th>{t.historyColGiven}</th>
+                        <th>{t.historyColExpenses}</th>
+                        <th>{t.historyColRemaining}</th>
+                        <th>{t.historyColPending}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {historyRows
+                        .filter((row) => selectedMember === "all" || store.members.find((m) => m.id === selectedMember)?.name === row.memberName)
+                        .filter((row) => row.memberName.toLowerCase().includes(search.toLowerCase()))
+                        .map((row, idx) => (
+                          <tr key={idx}>
+                            <td>{getMonthLabel(row.monthKey, lang)}</td>
+                            <td>{row.memberName}</td>
+                            <td>{formatCurrency(row.given)}</td>
+                            <td>{formatCurrency(row.expenses)}</td>
+                            <td>{formatCurrency(row.remaining)}</td>
+                            <td>{formatCurrency(row.pending)}</td>
+                          </tr>
+                        ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+            </section>
+
+            <section className="card" style={{ marginTop: 20 }}>
+              <div className="section-title-row">
+                <h2>{t.reports}</h2>
+                <span className="pill">JSON / PDF</span>
+              </div>
+              <p className="muted">{t.backupText}</p>
+              <div className="footer-actions">
+                <button className="btn btn-warning" onClick={downloadBackup}>{t.downloadBackup}</button>
+                <label className="btn btn-secondary" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  {t.importData}
+                  <input type="file" accept="application/json" style={{ display: "none" }} onChange={(e) => importBackup(e.target.files?.[0])} />
+                </label>
+                <button className="btn btn-secondary" onClick={exportPdf}>{t.exportPdf}</button>
+                <button className="btn btn-danger" onClick={clearAllData}>{t.clearDemo}</button>
+              </div>
+              <div className="note" style={{ marginTop: 16 }}>
+                <strong>{t.quickTips}:</strong>
+                <div className="small" style={{ marginTop: 8 }}>{t.tip1}</div>
+                <div className="small" style={{ marginTop: 4 }}>{t.tip2}</div>
+                <div className="small" style={{ marginTop: 4 }}>{t.tip3}</div>
+              </div>
+            </section>
+
+            {toast ? (
+              <div style={{ position: "fixed", right: 16, bottom: 16, background: "#111827", color: "#fff", padding: "12px 16px", borderRadius: 14, boxShadow: "var(--shadow)" }}>
+                {toast}
+              </div>
+            ) : null}
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+</html>
